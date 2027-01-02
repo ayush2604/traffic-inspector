@@ -72,6 +72,48 @@ The reply is the same in both cases, so it doesn't show which emails are registe
 
 Missing or invalid fields give a 400, in the format shown under "Check a request".
 
+## API keys
+
+These three need the token from "Log in", sent as a header:
+
+```
+Authorization: Bearer srDmZ-2fivD25tswrUhHLNJGLa9iT9_fX6gKKoGbsCE
+```
+
+Without a valid token, all three give a 401.
+
+| Address | Does |
+|---|---|
+| `POST /v1/api-keys` | Creates a key |
+| `GET /v1/api-keys` | Lists your keys, cancelled ones too |
+| `DELETE /v1/api-keys/{id}` | Cancels a key |
+
+**Create**
+
+```json
+{ "label": "live server" }
+```
+
+`label` is required. It helps you tell your keys apart later.
+
+**Created (201)**
+
+```json
+{ "id": 1, "label": "live server", "key": "rjAKgKI49-nxvrTY9Kftu9500PTqwOas4wzDNe9LsOg", "createdAt": "2027-01-02T18:28:16.233080Z" }
+```
+
+The key is shown only this once, because only its hash is stored. If you lose it, cancel it and create a new one.
+
+**List (200)**
+
+```json
+[{ "id": 1, "label": "live server", "createdAt": "2027-01-02T18:28:16.233080Z", "revokedAt": null }]
+```
+
+`revokedAt` is `null` while the key is active.
+
+**Cancel** gives a 204 with no content. It gives a 404 if you have no active key with this id, also when the key belongs to someone else.
+
 ## Check a request
 
 `POST /v1/check`
@@ -130,7 +172,7 @@ GitHub Actions runs them on every pull request, and again after each merge to `m
 - Memory use grows with every new user, because old users are never removed.
 - The 409 at sign up shows that an email is registered.
 - A password of up to 72 characters can still be too long for BCrypt, which allows 72 bytes. Letters such as `é` take more than one byte, and the request then fails with a 500.
-- Logging in gives a token, but no endpoint asks for it yet, and `/v1/check` works without an account.
+- API keys can be created and cancelled, but `/v1/check` doesn't ask for one yet and works without an account.
 - There is no logout, and expired tokens are never deleted.
 - Nothing limits login attempts, so someone can keep guessing passwords.
 - A login with an unknown email is answered faster than one with a wrong password, because no password is checked. Measuring that could show which emails are registered.
