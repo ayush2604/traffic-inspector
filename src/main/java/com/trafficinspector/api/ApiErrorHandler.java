@@ -12,8 +12,10 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.trafficinspector.apikey.ApiKeyNotFoundException;
 import com.trafficinspector.customer.EmailAlreadyUsedException;
 import com.trafficinspector.customer.InvalidCredentialsException;
+import com.trafficinspector.customer.NotLoggedInException;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
@@ -48,5 +50,19 @@ public class ApiErrorHandler {
             "Email or password is wrong."
         );
         return problem;
+    }
+
+    @ExceptionHandler(NotLoggedInException.class)
+    ProblemDetail handleNotLoggedIn(NotLoggedInException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNAUTHORIZED, 
+            "Please log in."
+        );
+        return problem;
+    }
+
+    @ExceptionHandler(ApiKeyNotFoundException.class)
+    ProblemDetail handleApiKeyNotFound(ApiKeyNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "You have no active API key with this id.");
     }
 }
