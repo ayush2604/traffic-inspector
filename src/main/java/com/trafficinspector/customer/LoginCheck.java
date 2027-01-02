@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import com.trafficinspector.security.SecretTokens;
 
 @Service
-class LoginCheck {
+public class LoginCheck {
     private static final String PREFIX = "Bearer ";
     private final LoginTokenRepository loginTokenRepository;
     private final SecretTokens secretTokens;
@@ -15,7 +15,7 @@ class LoginCheck {
         this.secretTokens = secretTokens;
     }
 
-    long requireCustomerId(String authorizationHeader) {
+    public long requireCustomerId(String authorizationHeader) {
         if(authorizationHeader == null || !authorizationHeader.startsWith(PREFIX)) {
             throw new NotLoggedInException();
         }
