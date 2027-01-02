@@ -12,6 +12,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.trafficinspector.apikey.ApiKeyNotFoundException;
 import com.trafficinspector.customer.EmailAlreadyUsedException;
 import com.trafficinspector.customer.InvalidCredentialsException;
 import com.trafficinspector.customer.NotLoggedInException;
@@ -58,5 +59,10 @@ public class ApiErrorHandler {
             "Please log in."
         );
         return problem;
+    }
+
+    @ExceptionHandler(ApiKeyNotFoundException.class)
+    ProblemDetail handleApiKeyNotFound(ApiKeyNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "You have no active API key with this id.");
     }
 }
