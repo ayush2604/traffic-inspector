@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.trafficinspector.customer.EmailAlreadyUsedException;
 import com.trafficinspector.customer.InvalidCredentialsException;
+import com.trafficinspector.customer.NotLoggedInException;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice
@@ -46,6 +47,15 @@ public class ApiErrorHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
             HttpStatus.UNAUTHORIZED, 
             "Email or password is wrong."
+        );
+        return problem;
+    }
+
+    @ExceptionHandler(NotLoggedInException.class)
+    ProblemDetail handleNotLoggedIn(NotLoggedInException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.UNAUTHORIZED, 
+            "Please log in."
         );
         return problem;
     }
