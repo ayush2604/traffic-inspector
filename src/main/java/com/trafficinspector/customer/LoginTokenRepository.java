@@ -2,6 +2,7 @@ package com.trafficinspector.customer;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -23,5 +24,15 @@ class LoginTokenRepository {
             .param("token_hash", tokenHash)
             .param("expires_at", expiresAt.atOffset(ZoneOffset.UTC))
             .update();
+    }
+
+    Optional<Long> findCustomerId(String tokenHash) {
+        return jdbcClient.sql("""
+            select customer_id from login_tokens where token_hash = :token_hash
+            and expires_at > now()
+            """)
+            .param("token_hash", tokenHash)
+            .query(Long.class)
+            .optional();
     }
 }
